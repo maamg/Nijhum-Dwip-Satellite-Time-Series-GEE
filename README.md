@@ -1,73 +1,105 @@
-# Nijhum Dwip | Persistent Tree-Probability Decline (2017–2025)
+# Multi-temporal satellite analysis of persistent tree-probability decline
 
-**An exploratory remote-sensing study using Dynamic World class probabilities, Google Earth Engine, and Sentinel-2.**
+**Nijhum Dwip, Bangladesh | 2017 baseline · 2018–2025 monitoring**
 
-**Study area:** Nijhum Dwip, Bangladesh · **Status:** Exploratory / work in progress · **Analysis:** Google Earth Engine (JavaScript) · **Cartography:** ArcGIS Pro
+An exploratory Earth observation workflow for screening sustained changes in Dynamic World tree-class probabilities, using Google Earth Engine and Sentinel-2 diagnostics.
 
-> **Interpretation note:** The mapped areas are *tree-probability decline candidates*, **not** independently verified deforestation, forest loss, or disturbance events. This project is inspired by Li, Ota, and Mizoue (2024), but **does not reproduce their complete disturbance-attribution or validation framework**.
+![Google Earth Engine](https://img.shields.io/badge/Platform-Google%20Earth%20Engine-4285F4) ![JavaScript](https://img.shields.io/badge/Language-JavaScript-F7DF1E) ![Dynamic World](https://img.shields.io/badge/Data-Dynamic%20World%20V1-287A50) ![Status](https://img.shields.io/badge/Status-Exploratory-orange)
 
-## Overview
+**Author:** Md. Abdul Aziz · Geospatial researcher, Bangladesh  
+**Tools:** Google Earth Engine (JavaScript), ArcGIS Pro  
+**Resources:** [GEE shared code snapshot](https://code.earthengine.google.com/cd61b222b9b34522654bba02cff97f8d) · [Versioned source code](scripts/Nijhum_TreeProbability_Decline_Main.js) · [Numerical results (CSV)](results/area_summary.csv)
 
-Can annual Dynamic World *trees* probability composites help identify locations showing sustained decline relative to an earlier high-tree-probability baseline? This repository documents a transparent, threshold-based screening workflow for Nijhum Dwip, a dynamic coastal landscape in Bangladesh.
+> **Scientific scope:** The mapped areas are probability-based decline candidates, not independently validated forest loss, deforestation or disturbance events. This is an exploratory study, not a trained crop-classification model or a validated land-cover inventory.
 
-The analysis first identifies high-tree-probability pixels in **2017**, then checks **2018–2025** for substantial declines relative to that *same* baseline. Supporting class-probability trajectories and Sentinel-2 spectral indices are examined to inform interpretation. The work is a methodological exploration rather than a validated change inventory.
+## 1. Research question
 
-## Research figures
+Can multi-year satellite-derived class-probability composites identify pixels exhibiting sustained declines relative to an earlier high-tree-probability baseline? Nijhum Dwip provides a dynamic coastal setting in which to explore this question and examine how threshold selection and observation conditions affect interpretation.
 
-### Figure 1 · High-tree-probability baseline (2017)
+The study demonstrates reproducible satellite time-series processing, probability-based change screening, spatial quality control and scientific cartography. It provides a methodological foundation for future research in vegetation monitoring and agricultural Earth observation.
 
-![Map of the 2017 high-tree-probability baseline in Nijhum Dwip](figures/Fig01_Nijhum_2017_High_Tree_Baseline.png)
+## 2. Results at a glance
 
-*November–December 2017 Dynamic World median composite; baseline defined as `trees > 0.60`. The screening mask covers **3,162.33 ha (19.49% of the study area)**. It is not a validated forest-cover map.*
+| Metric | Area / share |
+|---|---:|
+| Study area (WDPA polygon) | 16,229.24 ha |
+| 2017 high-tree-probability baseline | 3,162.33 ha (19.49% of study area) |
+| Decline candidates in at least one monitoring year | 302.63 ha (9.57% of baseline) |
+| **Persistent decline candidates (≥2 adjacent years)** | **189.26 ha (5.98% of baseline)** |
+| Persistent candidates as share of the entire study area | 1.17% |
 
-### Figure 2 · Persistent tree-probability decline candidates (2018–2025)
+These values summarize screening masks from the documented GEE run. The persistent mask is a subset of the any-year decline mask; the areas should not be added together. See the [unrounded numerical summary](results/area_summary.csv).
 
-![Map of persistent tree-probability decline candidates in Nijhum Dwip](figures/Fig02_Nijhum_Persistent_Tree_Decline_Candidates.png)
+### Figure 1 — Baseline distribution (2017)
 
-*Pixels from the 2017 baseline showing a decline of **more than 0.25** in Dynamic World `trees` probability in **at least two adjacent years** during 2018–2025, each assessed relative to 2017. The mapped persistent candidate area is **189.26 ha**.*
+![2017 high-tree-probability baseline map](figures/Fig01_Nijhum_2017_High_Tree_Baseline.png)
 
-## Key results
+*Figure 1. November–December 2017 Dynamic World median composite, screened at `trees > 0.60`. Green denotes the high-tree-probability baseline, not independently validated forest cover.*
 
-| Metric | Estimate |
-|:--|--:|
-| Study-area extent (WDPA AOI) | 16,229.24 ha |
-| 2017 high-tree-probability baseline | **3,162.33 ha** |
-| Baseline as a share of the study area | 19.49% |
-| Candidate decline in at least one monitoring year | 302.63 ha |
-| Candidate decline as a share of the 2017 baseline | 9.57% |
-| **Persistent decline candidates (≥2 adjacent years)** | **189.26 ha** |
-| Persistent candidates as a share of the 2017 baseline | **5.98%** |
-| Persistent candidates as a share of the study area | 1.17% |
+### Figure 2 — Persistent decline candidates (2018–2025)
 
-These are area estimates for *probability-based screening masks*, calculated using the current GEE workflow—not independently measured areas of tree removal.
+![Persistent tree-probability decline candidate map](figures/Fig02_Nijhum_Persistent_Tree_Decline_Candidates.png)
 
-[Download the underlying numerical summary (CSV)](results/area_summary.csv)
+*Figure 2. Red denotes baseline pixels meeting the decline criterion in at least two consecutive monitoring years. The mapped candidate area is 189.26 ha; the underlying cause has not been established.*
 
-## Methods at a glance
+## 3. Data and analytical workflow
 
-| Stage | Implementation |
-|:--|:--|
-| **1. Study-area boundary** | WDPA polygon filtered by `SITE_ID = 317318` |
-| **2. Annual probabilities** | Median of the nine Dynamic World class-probability bands for each **November–December**, 2016–2025 |
-| **3. Baseline screen** | 2017 `trees` probability **> 0.60** |
-| **4. Annual decline** | `2017 trees probability − current-year trees probability > 0.25` |
-| **5. Any-year candidate** | A baseline pixel exceeding the decline threshold in at least one year, 2018–2025 |
-| **6. Persistent candidate** | A baseline pixel exceeding that threshold in **two or more consecutive years**, each compared with 2017 |
-| **7. Supporting diagnostics** | Class-probability trajectories; Sentinel-2 NDVI and MNDWI; candidate-point and candidate-area summaries |
-| **8. Sensitivity and QC** | Decline thresholds **0.20 / 0.25 / 0.30**; baseline thresholds **0.55 / 0.60 / 0.65**; area consistency checks |
+| Dataset | Earth Engine collection | Purpose |
+|---|---|---|
+| Dynamic World V1 | `GOOGLE/DYNAMICWORLD/V1` | Nine land-cover class probabilities; annual composites |
+| WDPA | `WCMC/WDPA/current/polygons` | Study-area polygon (`SITE_ID = 317318`) |
+| Sentinel-2 surface reflectance | `COPERNICUS/S2_SR_HARMONIZED` | Spectral context and NDVI/MNDWI diagnostics |
+| Cloud Score+ | `GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED` | Sentinel-2 diagnostic cloud-quality masking (`cs_cdf >= 0.60`) |
 
-**Important distinction:** “Persistent” does **not** require the tree probability to decrease monotonically every year. It means the baseline-relative decline criterion is met in at least one pair of consecutive monitoring years.
+### Workflow
 
-### Datasets and processing
+```mermaid
+flowchart TD
+    A[WDPA study-area polygon] --> B[Nov–Dec Dynamic World median composites 2016–2025]
+    B --> C[2017 tree-probability baseline > 0.60]
+    B --> D[2018–2025 annual tree probabilities]
+    C --> E[Baseline-relative decline > 0.25]
+    D --> E
+    E --> F[Any-year decline candidates]
+    E --> G[Persistent candidates: at least two adjacent years]
+    F --> H[Area statistics and quality control]
+    G --> H
+    G --> I[Class probability and Sentinel-2 diagnostics]
+    H --> J[Map exports and ArcGIS Pro layouts]
+    I --> J
+```
 
-- **Dynamic World V1:** `GOOGLE/DYNAMICWORLD/V1` — nine land-cover class-probability bands.
-- **Study-area boundary:** `WCMC/WDPA/current/polygons` — WDPA feature with `SITE_ID = 317318`.
-- **Sentinel-2 Surface Reflectance Harmonized:** `COPERNICUS/S2_SR_HARMONIZED` — spectral context and NDVI/MNDWI diagnostics.
-- **Cloud Score+:** `GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED` — Sentinel-2 diagnostic composites use `cs_cdf >= 0.60`.
+The diagram summarizes the analytical logic, rather than the exact execution order of every function in the source script.
 
-Dynamic World annual composites are restricted to **November–December**. Sentinel-2 diagnostics cover **2017–2025**, with selected closer inspections of **2023–2025**. Availability of source scenes is checked in the script; it should not be confused with a complete independent assessment of cloud-free pixel coverage.
+### Screening rules
 
-## Repository contents
+Let `P2017` be the median November–December 2017 Dynamic World tree-class probability and `Py` the corresponding probability for monitoring year `y`.
+
+- Baseline pixel: `P2017 > 0.60`.
+- Annual decline candidate: baseline pixel with `P2017 - Py > 0.25`.
+- Any-year candidate: the annual criterion is met in at least one year from 2018 to 2025.
+- Persistent candidate: the annual criterion is met in at least one pair of adjacent monitoring years.
+
+All declines are evaluated relative to the **same 2017 baseline**, not the preceding year. Persistence does not require a monotonic decline throughout 2018–2025.
+
+### Diagnostics and quality control
+
+- Annual source-image counts and class-probability trajectories.
+- Sentinel-2 NDVI/MNDWI diagnostics (2017–2025), including selected 2023–2025 inspections.
+- Decline-threshold sensitivity: 0.20, 0.25 and 0.30.
+- Baseline-threshold sensitivity: 0.55, 0.60 and 0.65.
+- Area-consistency checks comparing the main analysis with equivalent T25 and B60 sensitivity settings.
+
+These checks assess the workflow and support interpretation; they do not substitute for independent accuracy assessment.
+
+## 4. Reproduce the analysis
+
+1. Open the [GEE shared code snapshot](https://code.earthengine.google.com/cd61b222b9b34522654bba02cff97f8d) (Earth Engine access required), or copy the [versioned JavaScript](scripts/Nijhum_TreeProbability_Decline_Main.js) into the [Earth Engine Code Editor](https://code.earthengine.google.com/).
+2. Review the AOI, dates and probability thresholds in the script.
+3. Run the analysis and inspect console outputs, scene counts, maps, time-series charts, sensitivity results and area-QC differences.
+4. Run the two `Export.image.toDrive` tasks if raster output is required. The published figures are ArcGIS Pro layouts composed separately from the GEE exports.
+
+The shared snapshot does not automatically track GitHub edits. Public collection revisions, observation availability, computation settings and changes to the current WDPA polygon may affect future runs.
 
 ```text
 .
@@ -81,48 +113,46 @@ Dynamic World annual composites are restricted to **November–December**. Senti
     └── area_summary.csv
 ```
 
-- **[Main GEE analysis script](scripts/Nijhum_TreeProbability_Decline_Main.js)** — baseline construction, annual screening, persistence tests, temporal diagnostics, sensitivity analysis, QC, and map exports.
-- **[Figure 1](figures/Fig01_Nijhum_2017_High_Tree_Baseline.png)** and **[Figure 2](figures/Fig02_Nijhum_Persistent_Tree_Decline_Candidates.png)** — GIS layouts prepared in ArcGIS Pro from the GEE-derived outputs.
-- **[Area summary](results/area_summary.csv)** — numerical results reported above.
+## 5. Scientific limitations and next steps
 
-## How to run the analysis
+| Limitation | Future methodological improvement |
+|---|---|
+| No independent reference-data validation | Design reference sampling and quantify accuracy and uncertainty |
+| Tree probability is not confirmed forest cover | Compare with independent reference imagery and field observations |
+| Coastal tides, water levels, mixed pixels and shoreline dynamics | Evaluate site-specific tidal and seasonal context |
+| Observation quality and threshold dependence | Assess valid pixel-level observation counts and extend sensitivity tests |
+| Sentinel-2 diagnostics share the source sensor of Dynamic World | Seek independent reference evidence rather than treating these indices as independent validation |
+| Disturbance causes are not established | Evaluate alternative explanations before any causal attribution |
 
-1. **[Open the analysis directly in Google Earth Engine](https://code.earthengine.google.com/cd61b222b9b34522654bba02cff97f8d)** (Earth Engine access required). This is a **shared code snapshot**; it does not automatically track later edits.
-2. Alternatively, open the **[versioned JavaScript source in this repository](scripts/Nijhum_TreeProbability_Decline_Main.js)** and copy it into your own [GEE Code Editor](https://code.earthengine.google.com/). Review the study-area selection, years, and thresholds before running.
-3. Run the script and inspect the **Console** outputs, annual source-image counts, map layers, charts, sensitivity summaries, and area-QC differences.
-4. If needed, run the two `Export.image.toDrive` tasks from the **Tasks** tab. The figures in this repository are the separately composed **ArcGIS Pro layouts**, not raw GEE exports.
+## 6. Research skills and potential applications
 
-The analysis uses public Earth Engine collections but can be affected by dataset revisions, collection availability, computation settings, and future changes in the study-area boundary. Reported results are a documented exploratory run, not a guarantee of identical outputs under every future rerun.
+| Demonstrated in this project | Potential direction for graduate research |
+|---|---|
+| Multi-temporal satellite composites | Seasonal and phenological feature extraction |
+| Land-cover probability trajectories | Vegetation and crop-monitoring time series |
+| Threshold-based screening and sensitivity analysis | Model comparison and uncertainty-aware classification |
+| Google Earth Engine / JavaScript | Reproducible large-area optical and SAR workflows |
+| Spectral diagnostics and GIS cartography | Integration of satellite data with field/reference observations |
 
-## Quality control and limitations
+I am interested in advancing these skills towards multi-temporal optical and SAR remote sensing, agricultural and vegetation monitoring, and machine-learning-based classification. The present project does not implement SAR fusion or train a new machine learning classifier. Those are prospective research directions to be developed in consultation with a supervisor, depending on data availability and ongoing laboratory priorities.
 
-**Checks included:** annual input-image counts; area totals by candidate category and diagnostic year; alternative tree-decline thresholds; alternative baseline thresholds; and agreement checks comparing the main analysis with equivalent `T25` and `B60` sensitivity settings.
+## 7. Research inspiration and provenance
 
-**Limitations to address before research publication:**
+The probability time-series approach was inspired by:
 
-1. **No independent reference-data validation** has established the accuracy of the mapped candidate pixels or identified specific disturbance causes.
-2. **Probability is not confirmed land cover.** Changes in the Dynamic World `trees` probability do not, by themselves, demonstrate deforestation.
-3. **Coastal conditions matter.** Tides, water-level changes, seasonal vegetation conditions, mixed pixels, and changing shorelines may affect apparent patterns.
-4. **Seasonal observation coverage and threshold dependence** require further assessment, including usable pixel-level observations across years.
-5. **Sentinel-2 is supporting evidence, not independent validation:** Dynamic World itself is derived from Sentinel-2 imagery.
-6. **Disturbance-type attribution is not established.** Changes in other class probabilities are exploratory transition indicators, not causal labels.
+Li, Z., Ota, T., & Mizoue, N. (2024). Attribution of forest disturbance types based on the Dynamic World class probability data: A case study of Myanmar. *International Journal of Applied Earth Observation and Geoinformation, 134*, 104216. https://doi.org/10.1016/j.jag.2024.104216
 
-The next research steps are independent reference sampling and accuracy assessment, stronger observation-quality and tidal-context checks, and further sensitivity analysis.
+This study implements a simplified baseline-relative persistent-decline screen, not the cited study's complete disturbance-attribution and validation framework.
 
-## Research inspiration and citation
+**Original research repository:** [Nijhum-Dwip-Tree-Decline-GEE](https://github.com/maamg/Nijhum-Dwip-Tree-Decline-GEE). This research portfolio edition presents the same underlying analysis and results, not a separate study.
 
-This study was inspired by the probability time-series approach introduced in:
-
-> Li, Z., Ota, T., & Mizoue, N. (2024). **Attribution of forest disturbance types based on the Dynamic World class probability data: A case study of Myanmar.** *International Journal of Applied Earth Observation and Geoinformation, 134*, 104216. https://doi.org/10.1016/j.jag.2024.104216
-
-**Relationship to the cited study:** The present repository explores a simplified, baseline-relative persistent-decline screen for Nijhum Dwip. It does **not** implement the full subseries-based disturbance classification or independently validated attribution reported by Li and colleagues.
-
-## Author
+## 8. Author
 
 **Md. Abdul Aziz**  
-Remote Sensing · GIS · Google Earth Engine · Geospatial Analysis  
+BSc & MSc, Geography and Environmental Studies, University of Rajshahi, Bangladesh  
+Researcher and Data Analyst, INRRD  
+Research interests: Earth observation · GIS · satellite time-series analysis · vegetation and agricultural monitoring  
 [GitHub profile](https://github.com/maamg)
 
 ---
-
-*Research status: Exploratory / work in progress · Prepared October 2026*
+*Exploratory research · Original analysis: October 2026 · Portfolio documentation: December 2026*
